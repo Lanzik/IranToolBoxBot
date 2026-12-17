@@ -11,6 +11,32 @@ LINK = re.compile(
     r"(?i:https?://(?:www\.|m\.)?instagram\.com/(?:p|reels?|tv)/)"
     r"([A-Za-z0-9_-]{5,20})/?(?:[?#][^\s]*)?"
 )
+PROFILE_LINK = re.compile(
+    r"(?i:(?:https?://)?(?:www\.|m\.)?instagram\.com/)"
+    r"([a-zA-Z0-9_.]{1,30})/?(?:[?#][^\s]*)?"
+)
+RESERVED = frozenset(
+    [
+        "p",
+        "reel",
+        "reels",
+        "tv",
+        "accounts",
+        "direct",
+        "explore",
+        "stories",
+        "highlights",
+        "share",
+        "about",
+        "developer",
+        "developers",
+        "legal",
+        "privacy",
+        "terms",
+        "web",
+        "api",
+    ]
+)
 MAX_BYTES = 49_000_000
 
 
@@ -25,6 +51,16 @@ class TooLarge(Exception):
 def shortcode(text: str) -> str | None:
     match = LINK.fullmatch(text.strip())
     return match[1] if match else None
+
+
+def profile_username(text: str) -> str | None:
+    match = PROFILE_LINK.fullmatch(text.strip())
+    if not match:
+        return None
+    name = match[1].lower()
+    if name in RESERVED or name.startswith(".") or name.endswith(".") or ".." in name:
+        return None
+    return name
 
 
 async def extract(code: str) -> list:
