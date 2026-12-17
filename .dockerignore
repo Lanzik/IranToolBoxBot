@@ -1,0 +1,5 @@
+*
+!requirements.lock
+!src/
+src/*.egg-info/
+**/__pycache__/
